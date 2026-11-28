@@ -9,6 +9,14 @@ const labels = {
   min_change:"Minimum crossing contrast", shift_x:"Horizontal shift (px)", shift_y:"Vertical shift (px)",
   second_shift_x:"Second photo horizontal shift (px)", second_shift_y:"Second photo vertical shift (px)",
   minimum_peak_luminance:"Minimum peak light", minimum_separation_px:"Peak separation (px)",
+  minimum_weak_peak_margin:"Minimum weaker peak above valley", balance:"Doublet balance",
+  sum_peaks:"Both peak sum", separate_weak:"Weaker-peak separation",
+  clipped_aperture_pixels:"Clipped aperture pixels", clipped_reference_pixels:"Clipped sideband pixels",
+  adopted_left_column:"Adopted left column", adopted_right_column:"Adopted right column",
+  adopted_weaker_peak_column:"Adopted weaker peak column",
+  pairs_with_unmeasured_columns:"Pairs skipped for unmeasured columns",
+  pairs_below_weak_peak_margin:"Pairs skipped below the weak-peak difference",
+  weaker_peak_column:"Weaker peak column", weaker_peak_minus_valley:"Weaker peak above valley",
   aperture_half_px:"Aperture half width (px)", background_width_px:"Each continuum window (px)",
   descriptor:"Image cue", radius:"Sampling radius (px)", gain_limit:"Maximum channel gain",
   max_conflict:"Maximum luminance difference", delta_light:"Luminance change limit",
@@ -43,7 +51,7 @@ const make = (tag, text, className) => {
   return node;
 };
 const itemLabel = (key) => labels[key] || key.replaceAll("_", " ");
-const valueLabel = value => value === null || value === undefined ? "—" : typeof value === "boolean" ? (value ? "Yes" : "No") : typeof value === "object" ? JSON.stringify(value) : String(value);
+const valueLabel = value => value === null || value === undefined ? "—" : typeof value === "boolean" ? (value ? "Yes" : "No") : typeof value === "string" && labels[value] ? labels[value] : typeof value === "object" ? JSON.stringify(value) : String(value);
 const err = error => notice(error.message, true);
 
 function notice(value, error = false) {
@@ -254,9 +262,10 @@ async function listSpots() {
 }
 function configureField(key, initial) {
   const label = make("label", itemLabel(key), "field");
-  const options = {descriptor:["emission","warm_continuum","shade"], model:["translation","rigid","affine"], palette:Object.keys(palettes)};
+  const options = {descriptor:["emission","warm_continuum","shade"], model:["translation","rigid","affine"], palette:Object.keys(palettes),
+                   balance:[["sum_peaks","Keep both peak luminances"],["separate_weak","Keep the weaker peak apart from the valley"]]};
   const entry = options[key] ? make("select") : make("input");
-  if (options[key]) entry.append(...options[key].map(value => option(value,value)));
+  if (options[key]) entry.append(...options[key].map(value => Array.isArray(value) ? option(value[0],value[1]) : option(value,value)));
   if (typeof initial === "number") {
     entry.type = "number";
     entry.step = "any";
@@ -345,7 +354,11 @@ function updateSavedDoubletField() {
   const available = state.results.filter(item => item.operation === "doublet-ledger" && item.report.guidance);
   select.replaceChildren(option("", "Use the current point"), ...available.map(item => {
     const [x,y] = item.report.guidance.position;
-    return option(item.id, item.report.captures[0].name + " · (" + x + ", " + y + ")");
+    const left = item.report.guidance.left_column ?? x;
+    const right = item.report.guidance.right_column;
+    const balance = item.report.adoption?.balance || item.report.guidance.balance;
+    const pair = right === undefined ? "left " + left : "left " + left + " / right " + right;
+    return option(item.id, item.report.captures[0].name + " · " + pair + (balance ? " · " + itemLabel(balance) : ""));
   }));
   if (available.some(item => item.id === previous)) select.value = previous;
 }
@@ -362,7 +375,16 @@ function useSavedDoublet(params) {
       || source.measurement.orientation !== current.measurement.orientation) {
     throw new Error("Choose an original or repeat capture with the same grid, scale and orientation.");
   }
-  [params.x,params.y] = candidate.position;
+  const left = candidate.left_column ?? candidate.position[0];
+  const row = candidate.position[1];
+  if (!Number.isInteger(left) || left < 0 || left >= current.width) {
+    throw new Error("The saved doublet finding has no usable left peak column.");
+  }
+  if (!Number.isInteger(row) || row < 0 || row >= current.height) {
+    throw new Error("The saved doublet finding has no usable detector row.");
+  }
+  params.x = left;
+  params.y = row;
 }
 
 function inputForMeasurement(save) {

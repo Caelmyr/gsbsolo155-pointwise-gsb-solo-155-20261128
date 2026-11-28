@@ -7,7 +7,7 @@ from scipy.signal import find_peaks
 
 from .colour import luminance_from_frame
 from .spatial import image_points
-from .values import InputError, integer, rounded, value_range
+from .values import InputError, integer, member, rounded, value_range
 
 
 @dataclass(frozen=True)
@@ -79,29 +79,82 @@ def lamp_profile(frame, params):
     },arrays
 
 
-def doublet_ledger(frame, params):
-    trace,peaks,arrays = line_state(frame,params)
+BALANCE_CHOICES = ("sum_peaks", "separate_weak")
+DEFAULT_WEAK_PEAK_MARGIN = .04
+
+
+def reported_pairs(trace, peaks, minimum_weak_margin):
+    """Adjacent non-reused pairs with a fully original interval and weak-peak margin."""
     pairs = []
+    gap_skips = margin_skips = 0
     for a,b in zip(peaks[::2],peaks[1::2]):
         first,last = a["trace_index"],b["trace_index"]
         span = trace.radiance[first:last+1]
         original = trace.original[first:last+1]
-        masked_valley = np.nanmin(span) if original.all() else None
+        whole = bool(original.all())
+        if not whole:
+            gap_skips += 1
+            continue
+        masked_valley = np.nanmin(span)
         weak = min(a["peak_luminance"],b["peak_luminance"])
+        if weak-masked_valley < minimum_weak_margin:
+            margin_skips += 1
+            continue
+        margin = rounded(weak-masked_valley,6)
+        weak_left = a["peak_luminance"]<=b["peak_luminance"]
         pairs.append({"left":a,"right":b,"gap_pixels":last-first,"original_span_pixels":int(original.sum()),
-                      "whole_native_interval":bool(original.all()),"valley_luminance":rounded(masked_valley,6),
-                      "weaker_peak_minus_valley":rounded(weak-masked_valley,6) if masked_valley is not None else None,
+                      "whole_native_interval":whole,"valley_luminance":rounded(masked_valley,6),
+                      "weaker_peak_column":(a if weak_left else b)["detector_column"],
+                      "weaker_peak_minus_valley":margin,
                       "sum_peaks":rounded(a["peak_luminance"]+b["peak_luminance"],6)})
-    strongest = max(pairs,key=lambda pair:pair["sum_peaks"],default=None)
+    return pairs, gap_skips, margin_skips
+
+
+def chosen_pair(pairs, balance):
+    if balance == "sum_peaks":
+        return max(pairs,key=lambda pair:pair["sum_peaks"],default=None)
+    return max(pairs,key=lambda pair:(pair["weaker_peak_minus_valley"],pair["sum_peaks"]),default=None)
+
+
+def doublet_ledger(frame, params):
+    trace,peaks,arrays = line_state(frame,params)
+    minimum_weak_margin = value_range(params.get("minimum_weak_peak_margin",DEFAULT_WEAK_PEAK_MARGIN),
+                                      "Minimum weaker peak above valley",0,.99)
+    balance = member(params.get("balance","sum_peaks"),BALANCE_CHOICES,"Doublet balance choice")
+    pairs, gap_skips, margin_skips = reported_pairs(trace,peaks,minimum_weak_margin)
+    picked = chosen_pair(pairs,balance)
+    if picked is not None:
+        left_column = picked["left"]["detector_column"]
+        right_column = picked["right"]["detector_column"]
+        weak_column = picked["weaker_peak_column"]
+        if balance == "sum_peaks":
+            basis = "kept the larger sum of both peak readings"
+        else:
+            basis = "kept the larger weaker-peak-above-valley separation"
+    else:
+        left_column = right_column = weak_column = None
+        basis = None
     return {
         "title":"Line doublet ledger","annotation":trace.marks,
-        "statistics":{"original_columns":int(trace.original.sum()),"observed_peaks":len(peaks),"display_pairs":len(pairs)},
-        "guide":{"left":[strongest["left"]["detector_column"],trace.row],
-                 "right":[strongest["right"]["detector_column"],trace.row]} if strongest else None,
-        "guidance":{"position":[strongest["left"]["detector_column"],trace.row],"grid":list(frame.shape)}
-                   if strongest else None,
+        "statistics":{"original_columns":int(trace.original.sum()),"observed_peaks":len(peaks),
+                      "display_pairs":len(pairs),"balance":balance,
+                      "pairs_with_unmeasured_columns":gap_skips,
+                      "pairs_below_weak_peak_margin":margin_skips,
+                      "adopted_left_column":left_column,"adopted_right_column":right_column,
+                      "adopted_weaker_peak_column":weak_column,
+                      "minimum_weak_peak_margin":rounded(minimum_weak_margin,6)},
+        "adoption":{"balance":balance,"basis":basis,"minimum_weak_peak_margin":rounded(minimum_weak_margin,6),
+                    "left":{"column":left_column,"row":trace.row},
+                    "right":{"column":right_column,"row":trace.row},
+                    "weaker_peak":{"column":weak_column,"row":trace.row}} if picked else None,
+        "guide":{"left":[left_column,trace.row],"right":[right_column,trace.row]} if picked else None,
+        "guidance":{"position":[left_column,trace.row],"left_column":left_column,
+                    "right_column":right_column,"weaker_peak_column":weak_column,
+                    "grid":list(frame.shape)} if picked else None,
         "peaks":peaks,"pairs":pairs,
-        "legend":"Lists adjacent non-reused pairs in original left-to-right order, with their observed valley readings.",
+        "legend":"Lists only adjacent non-reused pairs whose whole original interval is measured and whose "
+                 "weaker peak clears the valley by the chosen difference; the adopted pair keeps either the "
+                 "larger peak sum or the larger weaker-peak separation.",
     },arrays
 
 
@@ -117,18 +170,41 @@ def flux_check(frame, params):
     reference = (evaluate>aperture)&(evaluate<=aperture+side)
     native_signal = signal&native[y]
     native_reference = reference&native[y]
+    source_full = np.any(frame.rgb[y]==255,axis=1)
+    aperture_clipped = native_signal&source_full
+    reference_clipped = native_reference&source_full
     reference_median = float(np.median(light[y,native_reference])) if native_reference.any() else None
     valid_count = int(native_signal.sum())
     flux = float((light[y,native_signal]-reference_median).sum()) if valid_count and reference_median is not None else None
+    clipped_count = int(aperture_clipped.sum())
     read = np.zeros(frame.shape,dtype=bool)
     chosen = np.zeros_like(read)
     read[y] = native_signal|native_reference
     chosen[y] = native_signal
+    clipping = np.zeros_like(read)
+    clipping[y] = aperture_clipped
+    if clipped_count:
+        reason = ("%d original aperture pixel%s stored a full 255 colour channel, so this relative flux is clipped "
+                  "and cannot be accepted. The reported value is kept as read." %
+                  (clipped_count,"" if clipped_count==1 else "s"))
+    elif valid_count and reference_median is not None and flux is not None and flux>0:
+        reason = "The original aperture has measurable positive relative light."
+    elif not valid_count:
+        reason = "The measured aperture provides no original pixels to sum."
+    else:
+        reason = "The measured aperture provides insufficient positive light."
     return {
         "title":"Line flux check","annotation":[[x,y]],
         "statistics":{"original_aperture_pixels":valid_count,"requested_aperture_pixels":2*aperture+1,
-                      "original_reference_pixels":int(native_reference.sum()),"background_median":rounded(reference_median,6),
-                      "relative_aperture_flux":rounded(flux,6)},
-        "decision":{"usable":bool(flux is not None and flux>0),"reason":"The original aperture has measurable positive relative light." if flux is not None and flux>0 else "The measured aperture provides insufficient positive light."},
-        "legend":"Background-subtracted relative light in original pixel units, with measured sideband support.",
-    },{"main":np.where(read,light,np.nan),"support":read,"selection":chosen}
+                      "original_reference_pixels":int(native_reference.sum()),
+                      "background_median":rounded(reference_median,6) if reference_median is not None else None,
+                      "relative_aperture_flux":rounded(flux,6) if flux is not None else None,
+                      "clipped_aperture_pixels":clipped_count,
+                      "clipped_reference_pixels":int(reference_clipped.sum())},
+        "decision":{"usable":bool(valid_count and reference_median is not None and flux is not None
+                                  and flux>0 and not clipped_count),
+                    "clipped":bool(clipped_count),"reason":reason},
+        "legend":"Background-subtracted relative light in original pixel units, with measured sideband support. "
+                 "Any original colour channel at 255 inside the summed aperture flags the flux as clipped; "
+                 "clipped sideband pixels are reported separately and do not flag the aperture.",
+    },{"main":np.where(read,light,np.nan),"support":read,"selection":chosen,"clipping":clipping}
