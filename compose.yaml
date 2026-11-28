@@ -1,0 +1,15 @@
+name: prismbench-158
+services:
+  workbench:
+    build: .
+    image: prismbench-spectra:158
+    init: true
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:${PRISMBENCH_PORT:-8205}:8080"
+    environment:
+      PRISMBENCH_DATA: /data
+    volumes:
+      - survey-evidence:/data
+volumes:
+  survey-evidence:
