@@ -22,8 +22,9 @@ from .colour import inspect_point
 from .render import LAYERS, PALETTES, inspection_view, png_bytes, result_image
 from .reviews import change_status, review_directory
 from .spot_sheet import contact_sheet, replay_spots
+from . import slit
 from .store import BrokenEvidence, MissingRecord, StaleRecord, WorkspaceStore
-from .values import InputError, boolean, integer, mapping, sequence, text_value
+from .values import InputError, boolean, integer, mapping, record_id, sequence, text_value
 
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -245,6 +246,37 @@ def create_app(data_root=None):
     @app.post("/api/results/<result_id>/reproduce")
     def evidence_reproduce(result_id):
         return jsonify(reproduce(store, store.find_result(result_id)))
+
+    @app.post("/api/results/<result_id>/slit-retake")
+    def slit_retake(result_id):
+        work_order = store.find_result(result_id)
+        if work_order.operation != "slit-plan":
+            raise InputError("Choose a saved slit-carriage work order for the retake check.")
+        store.verify_result_sources(work_order)
+        data = payload()
+        capture_id = record_id(data.get("capture"), "retake capture")
+        handle = store.find_capture(capture_id, work_order.workspace_id)
+        frame = store.load_frame(handle)
+        order_frame = store.load_frame(store.find_capture(work_order.captures[0], work_order.workspace_id))
+        if frame.shape != order_frame.shape:
+            raise InputError("The retake must stay on the same native detector grid as the work order.")
+        if abs(frame.metadata.mm_per_pixel / order_frame.metadata.mm_per_pixel - 1) > 0.005:
+            raise InputError("The retake must use the same detector scale as the work order.")
+        parameters = {"work_order": work_order.public()["report"],
+                      "gap_rectangles": data.get("gap_rectangles", [])}
+        report, arrays = slit.slit_retake(frame, parameters)
+        report["unit"] = "relative flux"
+        report["default_layer"] = "selection"
+        report["captures"] = [
+            {"id": handle.id, "name": handle.measurement.name, "capture_time": handle.measurement.captured_at}
+        ]
+        report["work_order_id"] = work_order.id
+        save = boolean(data.get("save", False), "Save result")
+        if save:
+            handles = [handle]
+            saved = store.create_result(work_order.workspace_id, "slit-retake", handles, parameters, report, arrays)
+            return jsonify(saved.public()), 201
+        return jsonify(operation="slit-retake", report=report, params=parameters)
 
     @app.post("/api/results/<result_id>/review")
     def evidence_review(result_id):

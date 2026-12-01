@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import colour, colour_change, cover, contours, inlets, lineaments, spectral, mosaic, patch_grid, native_check, objects, optical_quality, calibration, quality, reflectance, registration, render, routes, scale, order, texture, transects
+from . import colour, colour_change, cover, contours, inlets, lineaments, spectral, mosaic, patch_grid, native_check, objects, optical_quality, calibration, quality, reflectance, registration, render, routes, scale, order, slit, texture, transects
 from .store import hash_data, json_text
 from .values import InputError, mapping, record_id, sequence
 
@@ -47,6 +47,12 @@ TOOLS = OrderedDict([
                                  {"minimum_order_luminance":.18,"minimum_order_rows":4}, "edge", "pixels")),
     ("cross-order", Operation("Cross-dispersion profile", "Spatial spectrum", 1, 1, "line", order.transverse_order,
                               {"background_level":.08}, "path", "relative light")),
+    ("slit-plan", Operation("Slit carriage work order", "Spatial spectrum", 1, 1, "none", slit.slit_plan,
+                            {"background_level":.08,"slit_half_height_px":7,"maximum_window_rows":15,
+                             "maximum_step_px":9,"required_fraction":.62,"route_preference":"light"},
+                            "selection", "relative flux")),
+    ("slit-retake", Operation("Slit carriage retake", "Spatial spectrum", 1, 1, "none", slit.slit_retake,
+                              {"gap_rectangles":[]}, "selection", "relative flux")),
     ("lamp-repeat", Operation("Repeat lamp drift", "Repeat examination", 2, 2, "polygon", order.repeat_lamp,
                               {"background_level":.08}, None, "relative light")),
     ("transect", Operation("Cross-boundary profile", "Spectral frame", 1, 1, "line", transects.transect,

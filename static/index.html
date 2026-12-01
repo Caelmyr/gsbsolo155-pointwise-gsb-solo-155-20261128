@@ -85,6 +85,17 @@
             </form>
             <div id="status-history"></div>
           </section>
+          <section id="slit-retake-panel" hidden>
+            <h3>Slit carriage retake</h3>
+            <p id="slit-retake-note">Re-read every saved window on a same-grid detector frame. Only original pixels inside each work order window are used; whole-image drift and neighbouring windows never substitute a missing read.</p>
+            <form id="slit-retake-form" class="review-form">
+              <label>Retake frame<select id="slit-retake-capture"></select></label>
+              <label>Missing-row rectangles (JSON)<input id="slit-retake-gaps" placeholder='[{"left":220,"right":220,"top":132,"bottom":146}]'></label>
+              <button type="submit" class="primary">Verify retake</button>
+              <button type="button" id="slit-retake-save">Save retake finding</button>
+            </form>
+            <div id="slit-retake-result"></div>
+          </section>
           <div class="downloads">
             <button id="reproduce-result">Reproduce from captures</button>
             <a id="download-plate">Download plate</a>

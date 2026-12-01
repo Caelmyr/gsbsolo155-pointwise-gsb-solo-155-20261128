@@ -15,6 +15,12 @@ const labels = {
   footprint_px:"Search footprint (px)", minimum_pixels:"Minimum pixels", reference_area_mm2:"Known area (mm²)",
   magenta_floor:"Warm continuum colour cue", cyan_floor:"Cyan contrast", threshold_margin:"Cue ambiguity",
   minimum_clearance_mm:"Minimum image margin (mm)", maximum_emission_cue:"Maximum emission cue",
+  background_level:"Background luminance", slit_half_height_px:"Slit half height (px)",
+  maximum_window_rows:"Maximum window rows", maximum_step_px:"Maximum centre-row step (px)",
+  required_fraction:"Required profile flux fraction", route_preference:"Route preference",
+  first_row:"First profile row", last_row:"Last profile row",
+  centre_first:"First usable centre row", centre_last:"Last usable centre row",
+  columns:"Station columns (in order)",
 };
 const palettes = {
   relief:"linear-gradient(90deg,#111a31,#354375,#646aba,#a69bd5,#f9e8a8)",
@@ -254,7 +260,8 @@ async function listSpots() {
 }
 function configureField(key, initial) {
   const label = make("label", itemLabel(key), "field");
-  const options = {descriptor:["emission","warm_continuum","shade"], model:["translation","rigid","affine"], palette:Object.keys(palettes)};
+  const options = {descriptor:["emission","warm_continuum","shade"], model:["translation","rigid","affine"],
+    palette:Object.keys(palettes), route_preference:["light","motion","auto"]};
   const entry = options[key] ? make("select") : make("input");
   if (options[key]) entry.append(...options[key].map(value => option(value,value)));
   if (typeof initial === "number") {
@@ -274,7 +281,11 @@ function updateFields() {
     line:"Click along the trace to add vertices. No marks uses the suggested line.",
     pair:"Click the two required locations on the image.",
     point:"Choose the measured source pixel.",
-    none:"Click a pixel for a RGB reading.",
+    none: operation() === "slit-plan"
+      ? "Enter the station columns and row limits in Additional parameters, then preview the work order."
+      : operation() === "slit-retake"
+        ? "Open a saved slit work order from Saved findings to run its same-grid retake check."
+        : "Click a pixel for a RGB reading.",
   };
   element("drawing-instructions").textContent = instructions[tool.drawing];
   element("parameter-fields").replaceChildren(...Object.entries(tool.defaults).map(([field, value]) => configureField(field,value)));
@@ -289,6 +300,10 @@ function updateFields() {
     "lamp-profile":{points:[[38,142],[430,142]]},
     "cross-order":{points:[[257,118],[257,169]]},
     "line-flux":{x:257,y:142},
+    "slit-plan":{columns:[52,130,220,257,326,391],first_row:110,last_row:170,
+                 centre_first:132,centre_last:152,slit_half_height_px:7,
+                 maximum_window_rows:15,maximum_step_px:9,required_fraction:.62,
+                 background_level:.08,route_preference:"light"},
   };
   element("advanced").placeholder = JSON.stringify(examples[operation()] || {});
   configureControlPatches(state.current?.measurement.synthetic && examples[operation()]);
@@ -316,8 +331,10 @@ function updateFields() {
   } else {
     extra.replaceChildren();
   }
-  element("preview").disabled = !state.current;
-  element("save").disabled = !state.current;
+  if (operation() !== "slit-retake") {
+    element("preview").disabled = !state.current;
+    element("save").disabled = !state.current;
+  }
   element("analysis-result").hidden = true;
 }
 function configureControlPatches(example) {
@@ -369,6 +386,9 @@ function inputForMeasurement(save) {
   const selected = state.current;
   const tool = op();
   if (!selected) throw new Error("Choose a capture first.");
+  if (operation() === "slit-retake") {
+    throw new Error("Open a saved slit-carriage work order in Saved findings and use its retake panel.");
+  }
   const captures = [selected.id];
   if (tool.maximum === 2 && element("secondary")?.value) captures.push(element("secondary").value);
   if (tool.maximum > 2) captures.push(...Array.from(document.querySelectorAll(".timed-choice:checked")).map(item => item.value));
@@ -527,6 +547,7 @@ async function showFinding(id) {
   metrics(element("saved-stats"), data.report.statistics);
   reportData(element("saved-data"), data.report);
   updateEvidenceLinks();
+  configureSlitRetake(data);
   paintFindings();
 }
 function updateEvidenceLinks() {
@@ -538,6 +559,68 @@ function updateEvidenceLinks() {
   element("download-plate").href = resURL(id,"plate.png") + "?" + settings(selected);
   element("download-grid").href = resURL(id,"grid.csv");
   element("download-table").href = resURL(id,"table.csv") + "?" + settings({name:element("table-choice").value});
+}
+function sameGridCandidate(capture) {
+  const active = state.active;
+  const sourceId = active.captures[0];
+  if (capture.id === sourceId) return true;
+  const source = state.captures.find(item => item.id === sourceId);
+  return source && source.width === capture.width && source.height === capture.height
+    && source.measurement.orientation === capture.measurement.orientation
+    && Math.abs(source.measurement.mm_per_pixel / capture.measurement.mm_per_pixel - 1) <= .005;
+}
+function configureSlitRetake(finding) {
+  const panel = element("slit-retake-panel");
+  const result = element("slit-retake-result");
+  result.replaceChildren();
+  if (finding.operation !== "slit-plan") {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  const select = element("slit-retake-capture");
+  const choices = state.captures.filter(sameGridCandidate);
+  select.replaceChildren(...choices.map(item => option(item.id, item.measurement.name)));
+  element("slit-retake-gaps").value = "";
+}
+function parseGapRectangles() {
+  const raw = element("slit-retake-gaps").value.trim();
+  if (!raw) return [];
+  const gaps = JSON.parse(raw);
+  if (!Array.isArray(gaps)) throw new Error("Missing-row rectangles must be a JSON list.");
+  for (const gap of gaps) {
+    for (const key of ["left","right","top","bottom"]) {
+      if (!Number.isInteger(gap[key])) throw new Error("Each gap rectangle needs integer left, right, top and bottom rows.");
+    }
+    if (gap.left > gap.right || gap.top > gap.bottom) throw new Error("Gap rectangle bounds are reversed.");
+  }
+  return gaps;
+}
+async function submitSlitRetake(save) {
+  const finding = state.active;
+  if (!finding || finding.operation !== "slit-plan") throw new Error("Open a saved slit-carriage work order first.");
+  const capture = element("slit-retake-capture").value;
+  if (!capture) throw new Error("Choose a same-grid retake frame.");
+  const body = {capture, gap_rectangles:parseGapRectangles(), save};
+  notice(save ? "Saving retake finding…" : "Checking retake…");
+  const data = await fetchJSON(resURL(finding.id, "slit-retake"), json(body));
+  const report = data.report;
+  const box = element("slit-retake-result");
+  box.replaceChildren();
+  metrics(box, report.statistics);
+  const reason = make("p", report.decision.reason);
+  reason.className = report.decision.usable ? "" : "retake-failed";
+  box.append(reason);
+  const table = make("div", undefined, "table-scroll");
+  reportData(table, report);
+  box.append(table);
+  notice(report.decision.usable
+    ? "Retake verified: every station meets the work order fraction."
+    : "Retake not accepted: see the missing windows or fraction failures above.");
+  if (save) {
+    await listFindings();
+    await showFinding(data.id);
+  }
 }
 async function review(status) {
   const data = state.active;
@@ -600,6 +683,8 @@ for (const button of document.querySelectorAll("[data-close]")) button.addEventL
 click("preview",() => measure(false));
 click("save",() => measure(true));
 click("retake-result",() => review("retake"));
+submit("slit-retake-form",() => submitSlitRetake(false));
+click("slit-retake-save",() => submitSlitRetake(true));
 click("reproduce-result",async () => {
   if (!state.active) return;
   const data = await fetchJSON(resURL(state.active.id,"reproduce"),json({}));
