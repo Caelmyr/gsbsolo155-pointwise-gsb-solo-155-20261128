@@ -1,0 +1,50 @@
+ * Serving Flask app 'web'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:8205
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [01/Dec/2026 21:17:28] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "POST /api/workspaces/demo HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "GET /api/workspaces/6ee5c17a3926496c86197ef5b589b47d HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "GET /api/captures/dee7b2b200374d1193b52a211a6dad3c/read?x=281&y=142&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "GET /api/captures/dee7b2b200374d1193b52a211a6dad3c/read?x=348&y=142&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "GET /api/captures/dee7b2b200374d1193b52a211a6dad3c/read?x=257&y=142&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "GET /api/captures/a71c1cdaa5e441c0965c1f9412cb50cc/read?x=281&y=142&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "GET /api/captures/a71c1cdaa5e441c0965c1f9412cb50cc/read?x=348&y=142&radius=0 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "[35m[1mPOST /api/captures/dee7b2b200374d1193b52a211a6dad3c/spots HTTP/1.1[0m" 201 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "[35m[1mPOST /api/captures/dee7b2b200374d1193b52a211a6dad3c/spots HTTP/1.1[0m" 201 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "[35m[1mPOST /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/measure HTTP/1.1[0m" 201 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "[35m[1mPOST /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/measure HTTP/1.1[0m" 201 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "[35m[1mPOST /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/measure HTTP/1.1[0m" 201 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "[35m[1mPOST /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/measure HTTP/1.1[0m" 201 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "[35m[1mPOST /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/measure HTTP/1.1[0m" 201 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "[35m[1mPOST /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/measure HTTP/1.1[0m" 201 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "[35m[1mPOST /api/results/2e5fcc2ff93f45039fc04d0d67bb1b01/review HTTP/1.1[0m" 201 -
+127.0.0.1 - - [01/Dec/2026 21:18:26] "GET /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/results HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:19:06] "POST /api/results/2e5fcc2ff93f45039fc04d0d67bb1b01/reproduce HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:19:06] "GET /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/results HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:37] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:37] "GET /assets/survey.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:37] "GET /assets/survey.css HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:37] "GET /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/results HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:49] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:49] "GET /assets/survey.css HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:49] "GET /assets/survey.js HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/tools HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/workspaces HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "POST /api/workspaces/demo HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/workspaces HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/workspaces/6ee5c17a3926496c86197ef5b589b47d HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/captures/dee7b2b200374d1193b52a211a6dad3c/spots HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/captures/dee7b2b200374d1193b52a211a6dad3c/view.png?view=original HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/captures/a52de07a6c754ba6928a7acab00532d3/view.png?view=original HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/captures/a71c1cdaa5e441c0965c1f9412cb50cc/view.png?view=original HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/captures/c298832180834c32b3f17be6a7c9d3b7/view.png?view=original HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/captures/dee7b2b200374d1193b52a211a6dad3c/view.png?view=original&palette=relief HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:50] "GET /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/results HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:52] "POST /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/measure HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:56] "GET /api/results/2e5fcc2ff93f45039fc04d0d67bb1b01/layers HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:56] "GET /api/results/2e5fcc2ff93f45039fc04d0d67bb1b01 HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:22:56] "GET /api/results/2e5fcc2ff93f45039fc04d0d67bb1b01/view.png?layer=selection HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:24:03] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [01/Dec/2026 21:25:24] "GET /api/workspaces/6ee5c17a3926496c86197ef5b589b47d/results HTTP/1.1" 200 -

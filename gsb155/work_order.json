@@ -1,0 +1,768 @@
+{
+  "card_id": "GSB-SOLO-155-20 / Line doublet ledger work order",
+  "created_stage": "stage1-planning-and-save",
+  "date_utc": "2026-12-01",
+  "workbench": {
+    "base_url": "http://127.0.0.1:8205",
+    "workspace_id": "6ee5c17a3926496c86197ef5b589b47d",
+    "workspace_title": "Lamp PB-4 · Synthetic slit exposures",
+    "anchor_doublet_finding_id": "2e5fcc2ff93f45039fc04d0d67bb1b01",
+    "finding_ids": {
+      "doublet_ledger_anchor": "2e5fcc2ff93f45039fc04d0d67bb1b01",
+      "lamp_profile_arc": "d18a21f978174c33a7e2dd24f5e52eae",
+      "line_flux_guidance_257": "6e52411232084888bb63126e9a8e1e43",
+      "line_flux_PA_281": "54c3c1c7903f49f587a09f09610851c5",
+      "line_flux_PB_348": "cd8ade6fb459426b993270ec82e78548",
+      "dark_offsets": "076fa46538a449b58e119244f7ea6eb2"
+    },
+    "station_spot_ids": [
+      "00c54d2bd74946b69bee6cd8fc6b614e",
+      "efeb02aacbc94166a88821cf87858668"
+    ],
+    "anchor_review": {
+      "status": "note",
+      "review_record_id": "61a2a66808c140e5901d5ccda62d592b",
+      "verified": false
+    },
+    "data_root": "/workspace/data"
+  },
+  "detector_grid": {
+    "rows": 284,
+    "columns": 462,
+    "dispersion_axis": "horizontal",
+    "orientation": "upright",
+    "mm_per_pixel": 0.02,
+    "profile_row": 142,
+    "profile_endpoints": [
+      [
+        38,
+        142
+      ],
+      [
+        430,
+        142
+      ]
+    ]
+  },
+  "stations": {
+    "P_A": {
+      "name": "甲线弱谱位",
+      "xy": [
+        281,
+        142
+      ],
+      "basis": "最强双峰(257,142强/281,142弱)的弱峰; 即已存doublet finding guidance[257,142]同组双峰",
+      "arc_raw_rgb": [
+        207,
+        209,
+        197
+      ],
+      "arc_raw_green_code": 209,
+      "dark_frame_raw_rgb_at_same_cell": [
+        41,
+        41,
+        41
+      ],
+      "calibration_photo_confirmed": false
+    },
+    "P_B": {
+      "name": "乙线弱谱位",
+      "xy": [
+        348,
+        142
+      ],
+      "basis": "次强双峰(326,142强/348,142弱)的弱峰",
+      "arc_raw_rgb": [
+        213,
+        212,
+        196
+      ],
+      "arc_raw_green_code": 212,
+      "dark_frame_raw_rgb_at_same_cell": [
+        44,
+        44,
+        44
+      ],
+      "calibration_photo_confirmed": false
+    }
+  },
+  "given_rules": {
+    "max_mandatory_exposures": 8,
+    "beats": "equal spacing, consecutive; no clearing beat and no waiting beat inserted",
+    "planning_start": "clean bench: R_PA(beat1)=R_PB(beat1)=0 格",
+    "recurrence": "R_p(k+1) = R_p(k)/2 + D_p(k); existing residual halves first, then this beat's new calibration deposit appears at next beat",
+    "deposit_grid": {
+      "A_exposure": {
+        "P_B": 4,
+        "P_A": 0
+      },
+      "B_exposure": {
+        "P_A": 4,
+        "P_B": 0
+      }
+    },
+    "cap_grid_each_weak_position": 4.5,
+    "order_constraints": [
+      "A_lo(甲低档) before A_hi(甲高档)",
+      "B_pre(乙前谱) before B_post(乙后谱)"
+    ],
+    "release_rule": "a group is releasable only when BOTH its required exposures pass their own corresponding weak-cell cap",
+    "closed_shutter": {
+      "two_consecutive_closed_beats_before_start": true,
+      "black_floor_d_per_cell_constant_nonnegative": true,
+      "closed_beats_add_no_charge": true,
+      "reading_model": "g1 = d + q1 ; g2 = d + q1/2",
+      "q1_codes": "2*(g1-g2)",
+      "black_floor_d_codes": "2*g2 - g1",
+      "official_beat1_residual_codes_q0": "(g1-g2)/2  # one more halving after second closed read",
+      "feasibility": "g1 >= g2 and d=2*g2-g1 >= 0  <=>  g2 <= g1 <= 2*g2; otherwise report mismatch 不符",
+      "spectral_readings_cannot_replace_closed_witnesses": true
+    }
+  },
+  "calibration_mapping_card": {
+    "status": "NOT_READ_PENDING",
+    "note": "工单要求的『残荷标定格 ↔ 原绿码 ↔ 已标线性格数』对应来自标定照；当前 PB-4 工作台只有 arc/arc-repeat/flat/dark 四帧，无标定照、无两张闭光图。以下对应表的原绿码与线性格数两列不得编造，待标定照读到后填入并由 verify_closed.py 校验。",
+    "known_grid_levels_from_brief": [
+      {
+        "residual_label_grid": 0,
+        "meaning": "本组标定向本组弱位留0格 / 空净起点",
+        "raw_green_code": "待标定照实读",
+        "marked_linear_grid_count": "待标定照标注"
+      },
+      {
+        "residual_label_grid": 4,
+        "meaning": "任一组各次标定向对方弱谱位留下4格",
+        "raw_green_code": "待标定照实读",
+        "marked_linear_grid_count": "待标定照标注"
+      },
+      {
+        "residual_label_grid": 4.5,
+        "meaning": "本批各弱谱上限",
+        "raw_green_code": "待标定照实读",
+        "marked_linear_grid_count": "待标定照标注"
+      }
+    ],
+    "available_linear_grid_reference": {
+      "source": "PB-4 frames bottom ruler drawn by the synthetic workbench (present on all four frames)",
+      "baseline_y": 266,
+      "x_start": 30,
+      "minor_step_px": 16,
+      "major_tick_every": 32,
+      "ticks_x": [
+        30,
+        46,
+        62,
+        78,
+        94,
+        110,
+        126,
+        142,
+        158,
+        174,
+        190,
+        206,
+        222,
+        238,
+        254,
+        270,
+        286,
+        302,
+        318,
+        334,
+        350,
+        366,
+        382,
+        398,
+        414
+      ],
+      "tick_colour_rgb": [
+        152,
+        165,
+        189
+      ],
+      "baseline_colour_rgb": [
+        99,
+        113,
+        151
+      ],
+      "caveat": "这是像面剖线标尺，不是带残荷格标注的标定照；不能据此顶替标定对应。"
+    }
+  },
+  "original_reads_taken": {
+    "tool": "Line doublet ledger (doublet-ledger) on PB-4 Arc lamp, profile [[38,142],[430,142]], defaults",
+    "observed_peaks": 12,
+    "display_pairs": 6,
+    "original_columns": 393,
+    "peak_table": [
+      {
+        "detector_column": 52,
+        "detector_row": 142,
+        "peak_luminance": 0.379136,
+        "profile_prominence": 0.267424,
+        "raw_green_code_row142": 168
+      },
+      {
+        "detector_column": 76,
+        "detector_row": 142,
+        "peak_luminance": 0.63077,
+        "profile_prominence": 0.500881,
+        "raw_green_code_row142": 211
+      },
+      {
+        "detector_column": 113,
+        "detector_row": 142,
+        "peak_luminance": 0.618411,
+        "profile_prominence": 0.477049,
+        "raw_green_code_row142": 209
+      },
+      {
+        "detector_column": 130,
+        "detector_row": 142,
+        "peak_luminance": 0.7238,
+        "profile_prominence": 0.595559,
+        "raw_green_code_row142": 224
+      },
+      {
+        "detector_column": 186,
+        "detector_row": 142,
+        "peak_luminance": 0.664694,
+        "profile_prominence": 0.528601,
+        "raw_green_code_row142": 215
+      },
+      {
+        "detector_column": 220,
+        "detector_row": 142,
+        "peak_luminance": 0.561218,
+        "profile_prominence": 0.427346,
+        "raw_green_code_row142": 199
+      },
+      {
+        "detector_column": 257,
+        "detector_row": 142,
+        "peak_luminance": 0.801563,
+        "profile_prominence": 0.714739,
+        "raw_green_code_row142": 233
+      },
+      {
+        "detector_column": 281,
+        "detector_row": 142,
+        "peak_luminance": 0.628976,
+        "profile_prominence": 0.491933,
+        "raw_green_code_row142": 209
+      },
+      {
+        "detector_column": 326,
+        "detector_row": 142,
+        "peak_luminance": 0.759725,
+        "profile_prominence": 0.622875,
+        "raw_green_code_row142": 227
+      },
+      {
+        "detector_column": 348,
+        "detector_row": 142,
+        "peak_luminance": 0.652189,
+        "profile_prominence": 0.512116,
+        "raw_green_code_row142": 212
+      },
+      {
+        "detector_column": 391,
+        "detector_row": 142,
+        "peak_luminance": 0.561014,
+        "profile_prominence": 0.438485,
+        "raw_green_code_row142": 198
+      },
+      {
+        "detector_column": 415,
+        "detector_row": 142,
+        "peak_luminance": 0.454776,
+        "profile_prominence": 0.349963,
+        "raw_green_code_row142": 180
+      }
+    ],
+    "pair_table": [
+      {
+        "left_x": 52,
+        "right_x": 76,
+        "weaker_peak_luminance": 0.379136,
+        "valley_luminance": 0.111712,
+        "sum_peaks": 1.009906
+      },
+      {
+        "left_x": 113,
+        "right_x": 130,
+        "weaker_peak_luminance": 0.618411,
+        "valley_luminance": 0.141362,
+        "sum_peaks": 1.342211
+      },
+      {
+        "left_x": 186,
+        "right_x": 220,
+        "weaker_peak_luminance": 0.561218,
+        "valley_luminance": 0.128241,
+        "sum_peaks": 1.225912
+      },
+      {
+        "left_x": 257,
+        "right_x": 281,
+        "weaker_peak_luminance": 0.628976,
+        "valley_luminance": 0.137043,
+        "sum_peaks": 1.430539
+      },
+      {
+        "left_x": 326,
+        "right_x": 348,
+        "weaker_peak_luminance": 0.652189,
+        "valley_luminance": 0.140073,
+        "sum_peaks": 1.411914
+      },
+      {
+        "left_x": 391,
+        "right_x": 415,
+        "weaker_peak_luminance": 0.454776,
+        "valley_luminance": 0.104813,
+        "sum_peaks": 1.01579
+      }
+    ],
+    "pairs_summary": {
+      "display_pairs": 6,
+      "observed_peaks": 12,
+      "original_columns": 393
+    },
+    "routine_findings": {
+      "doublet_ledger_anchor": "2e5fcc2ff93f45039fc04d0d67bb1b01",
+      "lamp_profile_arc": "d18a21f978174c33a7e2dd24f5e52eae",
+      "line_flux_guidance_257": "6e52411232084888bb63126e9a8e1e43",
+      "line_flux_PA_281": "54c3c1c7903f49f587a09f09610851c5",
+      "line_flux_PB_348": "cd8ade6fb459426b993270ec82e78548",
+      "dark_offsets": "076fa46538a449b58e119244f7ea6eb2"
+    }
+  },
+  "chosen_sequence": {
+    "decision": "RELEASE_GROUP_A_JIA_TRANSMITTANCE_THIS_BATCH",
+    "sequence": [
+      "A_lo",
+      "A_hi",
+      "B_pre",
+      "B_post"
+    ],
+    "beat_assignment": [
+      {
+        "beat": 1,
+        "shot": "A_lo",
+        "exposure_zh": "甲线·低档衰减片谱",
+        "occupies_beat": 1
+      },
+      {
+        "beat": 2,
+        "shot": "A_hi",
+        "exposure_zh": "甲线·高档衰减片谱",
+        "occupies_beat": 2
+      },
+      {
+        "beat": 3,
+        "shot": "B_pre",
+        "exposure_zh": "乙线·灯前谱",
+        "occupies_beat": 3
+      },
+      {
+        "beat": 4,
+        "shot": "B_post",
+        "exposure_zh": "乙线·灯后谱",
+        "occupies_beat": 4
+      }
+    ],
+    "length_beats": 4,
+    "max_allowed": 8,
+    "why_this_order": [
+      "满足两条先后约束（甲低<甲高；乙前<乙后），等间隔连续四拍，无清零/等待拍，4≤8。",
+      "六合法序枚举中没有任何四拍序能让两组同时过4.5格上限（见 all_orders）。",
+      "AABB 是保甲组的三类序中唯一让被保组两拍在空净计划下残荷均为0的序，对开拍前未知实起点残荷的容差最大：r_PA 包络 ≤4.5 格（拍1紧约束；ABAB 仅≤2.0，BAAB 仅≤1.0）。",
+      "同串仍拍完乙两谱，取得全部回照；乙组结论留待新证核/下批重排，原单与本结论保留。"
+    ],
+    "forecast": [
+      {
+        "beat": 1,
+        "shot": "A_lo",
+        "exposure_zh": "甲·低档衰减片谱",
+        "group": "A",
+        "release": "甲线透过率比较",
+        "checked_cell": "P_A",
+        "station_xy": [
+          281,
+          142
+        ],
+        "R_PA_start_grid": 0.0,
+        "R_PB_start_grid": 0.0,
+        "R_checked_grid": 0.0,
+        "cap_grid": 4.5,
+        "passes": true,
+        "margin_grid": 4.5,
+        "attribution": []
+      },
+      {
+        "beat": 2,
+        "shot": "A_hi",
+        "exposure_zh": "甲·高档衰减片谱",
+        "group": "A",
+        "release": "甲线透过率比较",
+        "checked_cell": "P_A",
+        "station_xy": [
+          281,
+          142
+        ],
+        "R_PA_start_grid": 0.0,
+        "R_PB_start_grid": 4.0,
+        "R_checked_grid": 0.0,
+        "cap_grid": 4.5,
+        "passes": true,
+        "margin_grid": 4.5,
+        "attribution": []
+      },
+      {
+        "beat": 3,
+        "shot": "B_pre",
+        "exposure_zh": "乙·灯前谱",
+        "group": "B",
+        "release": "乙线稳定性记录",
+        "checked_cell": "P_B",
+        "station_xy": [
+          348,
+          142
+        ],
+        "R_PA_start_grid": 0.0,
+        "R_PB_start_grid": 6.0,
+        "R_checked_grid": 6.0,
+        "cap_grid": 4.5,
+        "passes": false,
+        "margin_grid": -1.5,
+        "attribution": [
+          {
+            "source_beat": 1,
+            "source_shot": "A_lo",
+            "left_grid": 4.0,
+            "remaining_grid": 2.0,
+            "decay_halvings": 1
+          },
+          {
+            "source_beat": 2,
+            "source_shot": "A_hi",
+            "left_grid": 4.0,
+            "remaining_grid": 4.0,
+            "decay_halvings": 0
+          }
+        ]
+      },
+      {
+        "beat": 4,
+        "shot": "B_post",
+        "exposure_zh": "乙·灯后谱",
+        "group": "B",
+        "release": "乙线稳定性记录",
+        "checked_cell": "P_B",
+        "station_xy": [
+          348,
+          142
+        ],
+        "R_PA_start_grid": 4.0,
+        "R_PB_start_grid": 3.0,
+        "R_checked_grid": 3.0,
+        "cap_grid": 4.5,
+        "passes": true,
+        "margin_grid": 1.5,
+        "attribution": []
+      }
+    ],
+    "release_guarantee_clean_plan": {
+      "group_A": {
+        "required_shots": [
+          "A_lo@b1",
+          "A_hi@b2"
+        ],
+        "checked_R_grid": [
+          0.0,
+          0.0
+        ],
+        "within_cap": true,
+        "guaranteed_set": [
+          "甲线透过率比较（低/高两衰减片谱完整两次）"
+        ],
+        "actual_start_envelope_r_PA_grid": 4.5
+      },
+      "group_B": {
+        "required_shots": [
+          "B_pre@b3",
+          "B_post@b4"
+        ],
+        "checked_R_grid": [
+          6.0,
+          3.0
+        ],
+        "within_cap": false,
+        "blocked_beat": 3,
+        "blocked_shot": "B_pre 乙·灯前谱",
+        "failure": {
+          "beat": 3,
+          "shot": "B_pre",
+          "cell": "P_B",
+          "R_grid": 6.0,
+          "limit_grid": 4.5,
+          "excess_grid": 1.5,
+          "sources": [
+            {
+              "source_beat": 1,
+              "source_shot": "A_lo",
+              "left_grid": 4.0,
+              "remaining_grid": 2.0,
+              "decay_halvings": 1
+            },
+            {
+              "source_beat": 2,
+              "source_shot": "A_hi",
+              "left_grid": 4.0,
+              "remaining_grid": 4.0,
+              "decay_halvings": 0
+            }
+          ]
+        },
+        "not_released": [
+          "乙线稳定性记录（灯前/灯后两谱）"
+        ]
+      }
+    },
+    "mirror_fallback": {
+      "order": [
+        "B_pre",
+        "B_post",
+        "A_lo",
+        "A_hi"
+      ],
+      "would_release": "B（乙稳定性），B checks [0,0], r_PB envelope 4.5",
+      "blocked": "A_lo@beat3 R_PA=6.0 = B_pre@b1 remnant 2 + B_post@b2 fresh 4",
+      "use_if": "闭光新证显示 r_PA 超包络或本次改发乙组；改选回照后用新证核，原单不覆盖。"
+    }
+  },
+  "all_orders_enumeration": [
+    {
+      "order_tag": "AABB",
+      "sequence": [
+        "A_lo",
+        "A_hi",
+        "B_pre",
+        "B_post"
+      ],
+      "beat_labels": [
+        "拍1:甲·低档衰减片谱",
+        "拍2:甲·高档衰减片谱",
+        "拍3:乙·灯前谱",
+        "拍4:乙·灯后谱"
+      ],
+      "A_checks_grid": [
+        0.0,
+        0.0
+      ],
+      "A_pass": true,
+      "B_checks_grid": [
+        6.0,
+        3.0
+      ],
+      "B_pass": false,
+      "releasable_groups_clean": [
+        "A"
+      ],
+      "start_residual_envelope_grid": {
+        "A": 4.5,
+        "B": null
+      }
+    },
+    {
+      "order_tag": "ABAB",
+      "sequence": [
+        "A_lo",
+        "B_pre",
+        "A_hi",
+        "B_post"
+      ],
+      "beat_labels": [
+        "拍1:甲·低档衰减片谱",
+        "拍2:乙·灯前谱",
+        "拍3:甲·高档衰减片谱",
+        "拍4:乙·灯后谱"
+      ],
+      "A_checks_grid": [
+        0.0,
+        4.0
+      ],
+      "A_pass": true,
+      "B_checks_grid": [
+        4.0,
+        5.0
+      ],
+      "B_pass": false,
+      "releasable_groups_clean": [
+        "A"
+      ],
+      "start_residual_envelope_grid": {
+        "A": 2.0,
+        "B": null
+      }
+    },
+    {
+      "order_tag": "ABBA",
+      "sequence": [
+        "A_lo",
+        "B_pre",
+        "B_post",
+        "A_hi"
+      ],
+      "beat_labels": [
+        "拍1:甲·低档衰减片谱",
+        "拍2:乙·灯前谱",
+        "拍3:乙·灯后谱",
+        "拍4:甲·高档衰减片谱"
+      ],
+      "A_checks_grid": [
+        0.0,
+        6.0
+      ],
+      "A_pass": false,
+      "B_checks_grid": [
+        4.0,
+        2.0
+      ],
+      "B_pass": true,
+      "releasable_groups_clean": [
+        "B"
+      ],
+      "start_residual_envelope_grid": {
+        "A": null,
+        "B": 1.0
+      }
+    },
+    {
+      "order_tag": "BAAB",
+      "sequence": [
+        "B_pre",
+        "A_lo",
+        "A_hi",
+        "B_post"
+      ],
+      "beat_labels": [
+        "拍1:乙·灯前谱",
+        "拍2:甲·低档衰减片谱",
+        "拍3:甲·高档衰减片谱",
+        "拍4:乙·灯后谱"
+      ],
+      "A_checks_grid": [
+        4.0,
+        2.0
+      ],
+      "A_pass": true,
+      "B_checks_grid": [
+        0.0,
+        6.0
+      ],
+      "B_pass": false,
+      "releasable_groups_clean": [
+        "A"
+      ],
+      "start_residual_envelope_grid": {
+        "A": 1.0,
+        "B": null
+      }
+    },
+    {
+      "order_tag": "BABA",
+      "sequence": [
+        "B_pre",
+        "A_lo",
+        "B_post",
+        "A_hi"
+      ],
+      "beat_labels": [
+        "拍1:乙·灯前谱",
+        "拍2:甲·低档衰减片谱",
+        "拍3:乙·灯后谱",
+        "拍4:甲·高档衰减片谱"
+      ],
+      "A_checks_grid": [
+        4.0,
+        5.0
+      ],
+      "A_pass": false,
+      "B_checks_grid": [
+        0.0,
+        4.0
+      ],
+      "B_pass": true,
+      "releasable_groups_clean": [
+        "B"
+      ],
+      "start_residual_envelope_grid": {
+        "A": null,
+        "B": 2.0
+      }
+    },
+    {
+      "order_tag": "BBAA",
+      "sequence": [
+        "B_pre",
+        "B_post",
+        "A_lo",
+        "A_hi"
+      ],
+      "beat_labels": [
+        "拍1:乙·灯前谱",
+        "拍2:乙·灯后谱",
+        "拍3:甲·低档衰减片谱",
+        "拍4:甲·高档衰减片谱"
+      ],
+      "A_checks_grid": [
+        6.0,
+        3.0
+      ],
+      "A_pass": false,
+      "B_checks_grid": [
+        0.0,
+        0.0
+      ],
+      "B_pass": true,
+      "releasable_groups_clean": [
+        "B"
+      ],
+      "start_residual_envelope_grid": {
+        "A": null,
+        "B": 4.5
+      }
+    }
+  ],
+  "closed_shutter_evidence": {
+    "status": "MISSING_PENDING",
+    "needed": [
+      "两张闭光图（或两拍各原位原绿读 g1/g2），覆盖 P_A=(281,142) 与 P_B=(348,142)（或标定照确认的正式原位坐标）",
+      "标定照给出的 格↔原绿码↔已标线性格数 换算"
+    ],
+    "formula_per_station": {
+      "g1_raw_green": 0,
+      "g2_raw_green": 0,
+      "black_floor_d_codes": 0,
+      "q_closed1_codes": 0,
+      "q_closed2_codes": 0,
+      "q_official_beat1_codes": 0.0,
+      "feasible_nonnegative_floor_and_halving": true,
+      "rule": "g2 <= g1 <= 2*g2 required; else report mismatch (不符)",
+      "note": "g1=g2=0 仅占位；真实读数未提供"
+    },
+    "verifier": "/workspace/gsb155/verify_closed.py"
+  },
+  "verify_gate": {
+    "may_verify_anchor_only_if": [
+      "实际回照带入且整组足拍：本单四曝光各有独立实拍件且次序与所选序列一致（或改选后按新实际序重核并留痕）",
+      "P_A、P_B 两原位均有连续两拍闭光原读，且逐位满足 g2<=g1<=2*g2 的非负黑底+半衰拼合",
+      "标定映射齐备，闭光反推的实起点残荷已换算为格",
+      "按实际拍序与实起点重算，被保组（本单为甲）全部核对拍 R<=4.5；若主张乙组则其四拍也须全过（空净计划已证明本序乙 b3=6 不可能过）",
+      "谱测读数未被用来替代闭光；缺任一闭光读数的原位标待补，不 Verify"
+    ],
+    "current_review_state": "note (not verified)"
+  },
+  "preserved_baseline": "本文件为 stage1 原单；后续 verify_closed 报告写入 verification_reports/，不改写本单。"
+}

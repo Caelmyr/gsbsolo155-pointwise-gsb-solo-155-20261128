@@ -1,0 +1,409 @@
+{
+  "base": "http://127.0.0.1:8205",
+  "stations": {
+    "P_A_jia_weak": {
+      "xy": [
+        281,
+        142
+      ],
+      "meaning": "甲线弱谱位 = guidance doublet 257/281 weak member"
+    },
+    "P_B_yi_weak": {
+      "xy": [
+        348,
+        142
+      ],
+      "meaning": "乙线弱谱位 = doublet 326/348 weak member"
+    }
+  },
+  "workspace": {
+    "id": "6ee5c17a3926496c86197ef5b589b47d",
+    "title": "Lamp PB-4 · Synthetic slit exposures",
+    "location": "Synthetic slit detector with arc, repeat, flat and dark frames"
+  },
+  "captures": {
+    "arc": "dee7b2b200374d1193b52a211a6dad3c",
+    "arc_repeat": "a52de07a6c754ba6928a7acab00532d3",
+    "dark": "a71c1cdaa5e441c0965c1f9412cb50cc"
+  },
+  "point_reads": {
+    "P_A_jia_weak": {
+      "aperture_radius": 0,
+      "centre_rgb": [
+        207,
+        209,
+        197
+      ],
+      "mad_lab": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_lab": [
+        83.388,
+        -2.821,
+        5.709
+      ],
+      "median_rgb": [
+        207.0,
+        209.0,
+        197.0
+      ],
+      "requested": 1,
+      "valid": 1,
+      "x": 281,
+      "y": 142
+    },
+    "P_B_yi_weak": {
+      "aperture_radius": 0,
+      "centre_rgb": [
+        213,
+        212,
+        196
+      ],
+      "mad_lab": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_lab": [
+        84.596,
+        -2.443,
+        8.036
+      ],
+      "median_rgb": [
+        213.0,
+        212.0,
+        196.0
+      ],
+      "requested": 1,
+      "valid": 1,
+      "x": 348,
+      "y": 142
+    },
+    "guidance_257_142": {
+      "aperture_radius": 0,
+      "centre_rgb": [
+        229,
+        233,
+        221
+      ],
+      "mad_lab": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_lab": [
+        91.755,
+        -3.45,
+        5.359
+      ],
+      "median_rgb": [
+        229.0,
+        233.0,
+        221.0
+      ],
+      "requested": 1,
+      "valid": 1,
+      "x": 257,
+      "y": 142
+    },
+    "dark_at_PA_281_142": {
+      "aperture_radius": 0,
+      "centre_rgb": [
+        41,
+        41,
+        41
+      ],
+      "mad_lab": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_lab": [
+        16.589,
+        -0.0,
+        0.0
+      ],
+      "median_rgb": [
+        41.0,
+        41.0,
+        41.0
+      ],
+      "requested": 1,
+      "valid": 1,
+      "x": 281,
+      "y": 142
+    },
+    "dark_at_PB_348_142": {
+      "aperture_radius": 0,
+      "centre_rgb": [
+        44,
+        44,
+        44
+      ],
+      "mad_lab": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "median_lab": [
+        18.003,
+        -0.0,
+        0.0
+      ],
+      "median_rgb": [
+        44.0,
+        44.0,
+        44.0
+      ],
+      "requested": 1,
+      "valid": 1,
+      "x": 348,
+      "y": 142
+    }
+  },
+  "spots": [
+    {
+      "id": "00c54d2bd74946b69bee6cd8fc6b614e",
+      "title": "工单残荷原位 P_A_jia_weak (281,142)",
+      "observed": {
+        "aperture_radius": 0,
+        "centre_rgb": [
+          207,
+          209,
+          197
+        ],
+        "mad_lab": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "median_lab": [
+          83.388,
+          -2.821,
+          5.709
+        ],
+        "median_rgb": [
+          207.0,
+          209.0,
+          197.0
+        ],
+        "requested": 1,
+        "valid": 1,
+        "x": 281,
+        "y": 142
+      }
+    },
+    {
+      "id": "efeb02aacbc94166a88821cf87858668",
+      "title": "工单残荷原位 P_B_yi_weak (348,142)",
+      "observed": {
+        "aperture_radius": 0,
+        "centre_rgb": [
+          213,
+          212,
+          196
+        ],
+        "mad_lab": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "median_lab": [
+          84.596,
+          -2.443,
+          8.036
+        ],
+        "median_rgb": [
+          213.0,
+          212.0,
+          196.0
+        ],
+        "requested": 1,
+        "valid": 1,
+        "x": 348,
+        "y": 142
+      }
+    }
+  ],
+  "saved_findings": {
+    "doublet_ledger_anchor": {
+      "id": "2e5fcc2ff93f45039fc04d0d67bb1b01",
+      "operation": "doublet-ledger",
+      "captures": [
+        "dee7b2b200374d1193b52a211a6dad3c"
+      ],
+      "params": {
+        "points": [
+          [
+            38,
+            142
+          ],
+          [
+            430,
+            142
+          ]
+        ]
+      },
+      "title": "Line doublet ledger",
+      "statistics": {
+        "display_pairs": 6,
+        "observed_peaks": 12,
+        "original_columns": 393
+      },
+      "guidance": {
+        "grid": [
+          284,
+          462
+        ],
+        "position": [
+          257,
+          142
+        ]
+      },
+      "decision": null
+    },
+    "lamp_profile_arc": {
+      "id": "d18a21f978174c33a7e2dd24f5e52eae",
+      "operation": "lamp-profile",
+      "captures": [
+        "dee7b2b200374d1193b52a211a6dad3c"
+      ],
+      "params": {
+        "points": [
+          [
+            38,
+            142
+          ],
+          [
+            430,
+            142
+          ]
+        ]
+      },
+      "title": "Lamp-line profile",
+      "statistics": {
+        "original_columns": 393,
+        "peaks": 12,
+        "requested_columns": 393
+      },
+      "guidance": null,
+      "decision": null
+    },
+    "line_flux_guidance_257": {
+      "id": "6e52411232084888bb63126e9a8e1e43",
+      "operation": "line-flux",
+      "captures": [
+        "dee7b2b200374d1193b52a211a6dad3c"
+      ],
+      "params": {
+        "x": 257,
+        "y": 142,
+        "aperture_half_px": 1,
+        "background_width_px": 2
+      },
+      "title": "Line flux check",
+      "statistics": {
+        "background_median": 0.641967,
+        "original_aperture_pixels": 3,
+        "original_reference_pixels": 4,
+        "relative_aperture_flux": 0.402019,
+        "requested_aperture_pixels": 3
+      },
+      "guidance": null,
+      "decision": {
+        "reason": "The original aperture has measurable positive relative light.",
+        "usable": true
+      }
+    },
+    "line_flux_PA_281": {
+      "id": "54c3c1c7903f49f587a09f09610851c5",
+      "operation": "line-flux",
+      "captures": [
+        "dee7b2b200374d1193b52a211a6dad3c"
+      ],
+      "params": {
+        "x": 281,
+        "y": 142
+      },
+      "title": "Line flux check",
+      "statistics": {
+        "background_median": 0.350553,
+        "original_aperture_pixels": 3,
+        "original_reference_pixels": 4,
+        "relative_aperture_flux": 0.708896,
+        "requested_aperture_pixels": 3
+      },
+      "guidance": null,
+      "decision": {
+        "reason": "The original aperture has measurable positive relative light.",
+        "usable": true
+      }
+    },
+    "line_flux_PB_348": {
+      "id": "cd8ade6fb459426b993270ec82e78548",
+      "operation": "line-flux",
+      "captures": [
+        "dee7b2b200374d1193b52a211a6dad3c"
+      ],
+      "params": {
+        "x": 348,
+        "y": 142
+      },
+      "title": "Line flux check",
+      "statistics": {
+        "background_median": 0.313372,
+        "original_aperture_pixels": 3,
+        "original_reference_pixels": 4,
+        "relative_aperture_flux": 0.849818,
+        "requested_aperture_pixels": 3
+      },
+      "guidance": null,
+      "decision": {
+        "reason": "The original aperture has measurable positive relative light.",
+        "usable": true
+      }
+    },
+    "dark_offsets": {
+      "id": "076fa46538a449b58e119244f7ea6eb2",
+      "operation": "dark-offsets",
+      "captures": [
+        "a71c1cdaa5e441c0965c1f9412cb50cc"
+      ],
+      "params": {},
+      "title": "Dark frame offsets",
+      "statistics": {
+        "detector_median_luminance": 0.031896,
+        "measured_rows": 284,
+        "original_dark_pixels": 131208,
+        "suspect_hot_pixels": 959
+      },
+      "guidance": null,
+      "decision": null
+    }
+  },
+  "anchor_review_note": {
+    "id": "61a2a66808c140e5901d5ccda62d592b",
+    "note": "GSB-155-20 工单(空净台面规划, 上限4.5格, 跨组标定各4格): 实拍序 拍1甲低(281弱位P_A)→拍2甲高→拍3乙前(P_B)→拍4乙后。预测残荷起拍 R: b1 P_A0/P_B0; b2 P_A0/P_B4; b3 P_A0/P_B6(乙前超限: 甲低留存减半2+甲高新留4); b4 P_A4/P_B3。本次保证并发布甲线透过率组(甲两拍0/0过限, 实起点包络r_PA≤4.5格); 乙组缺合格前谱(b3=6>4.5), 本次不发稳定性记录。标定照(格↔原绿码↔已标线性格)与开拍前两闭光图原读未提供/未读到, 两位闭光待补, 闭光反推与实起点核限完成前不得 Verify。",
+    "previous": null,
+    "recorded_at": "2026-12-01T21:18:26+00:00",
+    "result_id": "2e5fcc2ff93f45039fc04d0d67bb1b01",
+    "reviewer": "GSB-155-20",
+    "revision": 1,
+    "status": "note"
+  },
+  "anchor_eligibility": {
+    "eligible": true,
+    "evidence_revision": "af43fc830a2ae193a129642b9647fbd56b003f9e1727b7186003568dd25cec76",
+    "reason": "This saved finding has enough original evidence to be accepted."
+  },
+  "all_result_ids": [
+    "076fa46538a449b58e119244f7ea6eb2",
+    "2e5fcc2ff93f45039fc04d0d67bb1b01",
+    "54c3c1c7903f49f587a09f09610851c5",
+    "6e52411232084888bb63126e9a8e1e43",
+    "cd8ade6fb459426b993270ec82e78548",
+    "d18a21f978174c33a7e2dd24f5e52eae"
+  ]
+}

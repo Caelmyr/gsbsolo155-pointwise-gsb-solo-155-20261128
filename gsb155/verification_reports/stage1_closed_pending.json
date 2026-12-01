@@ -1,0 +1,155 @@
+{
+  "generated_at_utc": "2026-12-01T21:22:07+00:00",
+  "order_card_id": "GSB-SOLO-155-20 / Line doublet ledger work order",
+  "order_anchor_finding": "2e5fcc2ff93f45039fc04d0d67bb1b01",
+  "mode": "evidence-check",
+  "stations": {
+    "P_A": {
+      "coordinate": [
+        281,
+        142
+      ],
+      "provided": false,
+      "status": "MISSING_READINGS_PENDING",
+      "note": "缺P_A闭光读数：标出原位 [281, 142] 待补"
+    },
+    "P_B": {
+      "coordinate": [
+        348,
+        142
+      ],
+      "provided": false,
+      "status": "MISSING_READINGS_PENDING",
+      "note": "缺P_B闭光读数：标出原位 [348, 142] 待补"
+    }
+  },
+  "gate": {
+    "closed_pair_consistent": false,
+    "calibration_grid_mapping_present": false,
+    "actual_string_length_beats": 4,
+    "within_max_8": true,
+    "group_A": {
+      "complete_pair": true,
+      "all_checks_within_4.5_grid": null,
+      "checked_R_grid": [
+        {
+          "beat": 1,
+          "shot": "A_lo",
+          "R_grid": 0.0,
+          "R_exact": "0",
+          "margin_grid": 4.5,
+          "passes": true
+        },
+        {
+          "beat": 2,
+          "shot": "A_hi",
+          "R_grid": 0.0,
+          "R_exact": "0",
+          "margin_grid": 4.5,
+          "passes": true
+        }
+      ],
+      "may_verify_release": false
+    },
+    "group_B": {
+      "complete_pair": true,
+      "all_checks_within_4.5_grid": null,
+      "checked_R_grid": [
+        {
+          "beat": 3,
+          "shot": "B_pre",
+          "R_grid": 6.0,
+          "R_exact": "6",
+          "margin_grid": -1.5,
+          "passes": false
+        },
+        {
+          "beat": 4,
+          "shot": "B_post",
+          "R_grid": 3.0,
+          "R_exact": "3",
+          "margin_grid": 1.5,
+          "passes": true
+        }
+      ],
+      "may_verify_release": false
+    },
+    "groups_that_may_be_verified_and_released": [],
+    "anchor_verify_allowed": false,
+    "blocker": "闭光读数缺失或拼合不符：标出原位待补/报不符，禁止 Verify"
+  },
+  "actual_sequence": [
+    "A_lo",
+    "A_hi",
+    "B_pre",
+    "B_post"
+  ],
+  "trajectory": [
+    {
+      "beat": 1,
+      "shot": "A_lo",
+      "group": "A",
+      "checked_cell": "P_A",
+      "R_checked_grid": null,
+      "R_A_codebasis": null,
+      "R_B_codebasis": null,
+      "passes_grid_cap": null
+    },
+    {
+      "beat": 2,
+      "shot": "A_hi",
+      "group": "A",
+      "checked_cell": "P_A",
+      "R_checked_grid": null,
+      "R_A_codebasis": null,
+      "R_B_codebasis": null,
+      "passes_grid_cap": null
+    },
+    {
+      "beat": 3,
+      "shot": "B_pre",
+      "group": "B",
+      "checked_cell": "P_B",
+      "R_checked_grid": null,
+      "R_A_codebasis": null,
+      "R_B_codebasis": null,
+      "passes_grid_cap": null
+    },
+    {
+      "beat": 4,
+      "shot": "B_post",
+      "group": "B",
+      "checked_cell": "P_B",
+      "R_checked_grid": null,
+      "R_A_codebasis": null,
+      "R_B_codebasis": null,
+      "passes_grid_cap": null
+    }
+  ],
+  "completeness": {
+    "A": {
+      "required": [
+        "A_lo",
+        "A_hi"
+      ],
+      "present_in_actual": [
+        "A_lo",
+        "A_hi"
+      ],
+      "complete": true,
+      "precedence_ok": true
+    },
+    "B": {
+      "required": [
+        "B_pre",
+        "B_post"
+      ],
+      "present_in_actual": [
+        "B_pre",
+        "B_post"
+      ],
+      "complete": true,
+      "precedence_ok": true
+    }
+  }
+}

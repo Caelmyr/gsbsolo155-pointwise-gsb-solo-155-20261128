@@ -1,0 +1,234 @@
+{
+  "constants": {
+    "deposit_grid": 4,
+    "cap_grid": 4.5,
+    "max_beats": 8,
+    "decay": "halve per beat then add next-beat deposit",
+    "clean_planning_start": true
+  },
+  "all_orders": [
+    {
+      "tag": "AABB",
+      "sequence": [
+        "A_lo",
+        "A_hi",
+        "B_pre",
+        "B_post"
+      ],
+      "releasable_groups": [
+        "A"
+      ],
+      "A_worst": 0.0,
+      "B_worst": 6.0
+    },
+    {
+      "tag": "ABAB",
+      "sequence": [
+        "A_lo",
+        "B_pre",
+        "A_hi",
+        "B_post"
+      ],
+      "releasable_groups": [
+        "A"
+      ],
+      "A_worst": 4.0,
+      "B_worst": 5.0
+    },
+    {
+      "tag": "ABBA",
+      "sequence": [
+        "A_lo",
+        "B_pre",
+        "B_post",
+        "A_hi"
+      ],
+      "releasable_groups": [
+        "B"
+      ],
+      "A_worst": 6.0,
+      "B_worst": 4.0
+    },
+    {
+      "tag": "BAAB",
+      "sequence": [
+        "B_pre",
+        "A_lo",
+        "A_hi",
+        "B_post"
+      ],
+      "releasable_groups": [
+        "A"
+      ],
+      "A_worst": 4.0,
+      "B_worst": 6.0
+    },
+    {
+      "tag": "BABA",
+      "sequence": [
+        "B_pre",
+        "A_lo",
+        "B_post",
+        "A_hi"
+      ],
+      "releasable_groups": [
+        "B"
+      ],
+      "A_worst": 5.0,
+      "B_worst": 4.0
+    },
+    {
+      "tag": "BBAA",
+      "sequence": [
+        "B_pre",
+        "B_post",
+        "A_lo",
+        "A_hi"
+      ],
+      "releasable_groups": [
+        "B"
+      ],
+      "A_worst": 6.0,
+      "B_worst": 0.0
+    }
+  ],
+  "recommended": {
+    "sequence": [
+      "A_lo",
+      "A_hi",
+      "B_pre",
+      "B_post"
+    ],
+    "rows": [
+      {
+        "beat": 1,
+        "shot": "A_lo",
+        "group": "A",
+        "cell_checked": "P_A",
+        "R_A_start": "0",
+        "R_B_start": "0",
+        "R_checked": "0",
+        "passes": true
+      },
+      {
+        "beat": 2,
+        "shot": "A_hi",
+        "group": "A",
+        "cell_checked": "P_A",
+        "R_A_start": "0",
+        "R_B_start": "4",
+        "R_checked": "0",
+        "passes": true
+      },
+      {
+        "beat": 3,
+        "shot": "B_pre",
+        "group": "B",
+        "cell_checked": "P_B",
+        "R_A_start": "0",
+        "R_B_start": "6",
+        "R_checked": "6",
+        "passes": false
+      },
+      {
+        "beat": 4,
+        "shot": "B_post",
+        "group": "B",
+        "cell_checked": "P_B",
+        "R_A_start": "4",
+        "R_B_start": "3",
+        "R_checked": "3",
+        "passes": true
+      }
+    ],
+    "A": {
+      "group": "A",
+      "shots": [
+        "A_lo",
+        "A_hi"
+      ],
+      "shots_complete": true,
+      "all_within_cap": true,
+      "checked": [
+        {
+          "beat": 1,
+          "shot": "A_lo",
+          "R_grid": 0.0,
+          "R_exact": "0",
+          "margin_grid": 4.5,
+          "passes": true
+        },
+        {
+          "beat": 2,
+          "shot": "A_hi",
+          "R_grid": 0.0,
+          "R_exact": "0",
+          "margin_grid": 4.5,
+          "passes": true
+        }
+      ],
+      "worst_beat": 1,
+      "worst_shot": "A_lo",
+      "worst_R_grid": 0.0
+    },
+    "B": {
+      "group": "B",
+      "shots": [
+        "B_pre",
+        "B_post"
+      ],
+      "shots_complete": true,
+      "all_within_cap": false,
+      "checked": [
+        {
+          "beat": 3,
+          "shot": "B_pre",
+          "R_grid": 6.0,
+          "R_exact": "6",
+          "margin_grid": -1.5,
+          "passes": false
+        },
+        {
+          "beat": 4,
+          "shot": "B_post",
+          "R_grid": 3.0,
+          "R_exact": "3",
+          "margin_grid": 1.5,
+          "passes": true
+        }
+      ],
+      "worst_beat": 3,
+      "worst_shot": "B_pre",
+      "worst_R_grid": 6.0
+    },
+    "releasable_groups": [
+      "A"
+    ],
+    "failures": [
+      {
+        "beat": 3,
+        "shot": "B_pre",
+        "cell": "P_B",
+        "R_grid": 6.0,
+        "limit_grid": 4.5,
+        "excess_grid": 1.5,
+        "sources": [
+          {
+            "source_beat": 1,
+            "source_shot": "A_lo",
+            "left_grid": 4.0,
+            "remaining_grid": 2.0,
+            "decay_halvings": 1
+          },
+          {
+            "source_beat": 2,
+            "source_shot": "A_hi",
+            "left_grid": 4.0,
+            "remaining_grid": 4.0,
+            "decay_halvings": 0
+          }
+        ]
+      }
+    ]
+  }
+}

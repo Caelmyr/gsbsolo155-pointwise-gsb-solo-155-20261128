@@ -1,0 +1,187 @@
+{
+  "generated_at_utc": "2026-12-01T21:22:07+00:00",
+  "order_card_id": "GSB-SOLO-155-20 / Line doublet ledger work order",
+  "order_anchor_finding": "2e5fcc2ff93f45039fc04d0d67bb1b01",
+  "mode": "selftest-synthetic",
+  "stations": {
+    "P_A": {
+      "coordinate": [
+        281,
+        142
+      ],
+      "provided": true,
+      "raw": {
+        "g1": 120,
+        "g2": 80
+      },
+      "inversion_code_units": {
+        "g1_raw_green": 120,
+        "g2_raw_green": 80,
+        "black_floor_d_codes": 40,
+        "q_closed1_codes": 80,
+        "q_closed2_codes": 40,
+        "q_official_beat1_codes": 20.0,
+        "feasible_nonnegative_floor_and_halving": true,
+        "rule": "g2 <= g1 <= 2*g2 required; else report mismatch (不符)"
+      },
+      "status": "OK",
+      "r_official_beat1_grid": 1.0,
+      "calibration_source": "SELFTEST synthetic mapping 20 codes/grid"
+    },
+    "P_B": {
+      "coordinate": [
+        348,
+        142
+      ],
+      "provided": true,
+      "raw": {
+        "g1": 120,
+        "g2": 80
+      },
+      "inversion_code_units": {
+        "g1_raw_green": 120,
+        "g2_raw_green": 80,
+        "black_floor_d_codes": 40,
+        "q_closed1_codes": 80,
+        "q_closed2_codes": 40,
+        "q_official_beat1_codes": 20.0,
+        "feasible_nonnegative_floor_and_halving": true,
+        "rule": "g2 <= g1 <= 2*g2 required; else report mismatch (不符)"
+      },
+      "status": "OK",
+      "r_official_beat1_grid": 1.0,
+      "calibration_source": "SELFTEST synthetic mapping 20 codes/grid"
+    }
+  },
+  "gate": {
+    "closed_pair_consistent": true,
+    "calibration_grid_mapping_present": true,
+    "actual_string_length_beats": 4,
+    "within_max_8": true,
+    "group_A": {
+      "complete_pair": true,
+      "all_checks_within_4.5_grid": true,
+      "checked_R_grid": [
+        {
+          "beat": 1,
+          "shot": "A_lo",
+          "R_grid": 1.0,
+          "R_exact": "1",
+          "margin_grid": 3.5,
+          "passes": true
+        },
+        {
+          "beat": 2,
+          "shot": "A_hi",
+          "R_grid": 0.5,
+          "R_exact": "1/2",
+          "margin_grid": 4.0,
+          "passes": true
+        }
+      ],
+      "may_verify_release": true
+    },
+    "group_B": {
+      "complete_pair": true,
+      "all_checks_within_4.5_grid": false,
+      "checked_R_grid": [
+        {
+          "beat": 3,
+          "shot": "B_pre",
+          "R_grid": 6.25,
+          "R_exact": "25/4",
+          "margin_grid": -1.75,
+          "passes": false
+        },
+        {
+          "beat": 4,
+          "shot": "B_post",
+          "R_grid": 3.125,
+          "R_exact": "25/8",
+          "margin_grid": 1.375,
+          "passes": true
+        }
+      ],
+      "may_verify_release": false
+    },
+    "groups_that_may_be_verified_and_released": [
+      "A"
+    ],
+    "anchor_verify_allowed": true,
+    "blocker": null
+  },
+  "actual_sequence": [
+    "A_lo",
+    "A_hi",
+    "B_pre",
+    "B_post"
+  ],
+  "trajectory": [
+    {
+      "beat": 1,
+      "shot": "A_lo",
+      "group": "A",
+      "checked_cell": "P_A",
+      "R_checked_grid": 1.0,
+      "R_A_codebasis": null,
+      "R_B_codebasis": null,
+      "passes_grid_cap": true
+    },
+    {
+      "beat": 2,
+      "shot": "A_hi",
+      "group": "A",
+      "checked_cell": "P_A",
+      "R_checked_grid": 0.5,
+      "R_A_codebasis": null,
+      "R_B_codebasis": null,
+      "passes_grid_cap": true
+    },
+    {
+      "beat": 3,
+      "shot": "B_pre",
+      "group": "B",
+      "checked_cell": "P_B",
+      "R_checked_grid": 6.25,
+      "R_A_codebasis": null,
+      "R_B_codebasis": null,
+      "passes_grid_cap": false
+    },
+    {
+      "beat": 4,
+      "shot": "B_post",
+      "group": "B",
+      "checked_cell": "P_B",
+      "R_checked_grid": 3.125,
+      "R_A_codebasis": null,
+      "R_B_codebasis": null,
+      "passes_grid_cap": true
+    }
+  ],
+  "completeness": {
+    "A": {
+      "required": [
+        "A_lo",
+        "A_hi"
+      ],
+      "present_in_actual": [
+        "A_lo",
+        "A_hi"
+      ],
+      "complete": true,
+      "precedence_ok": true
+    },
+    "B": {
+      "required": [
+        "B_pre",
+        "B_post"
+      ],
+      "present_in_actual": [
+        "B_pre",
+        "B_post"
+      ],
+      "complete": true,
+      "precedence_ok": true
+    }
+  }
+}
