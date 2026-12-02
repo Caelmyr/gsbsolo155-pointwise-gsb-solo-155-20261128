@@ -7,11 +7,16 @@ from PIL import Image, ImageDraw
 
 from .colour import linear_to_srgb
 from .frame import Frame, Scene
+from .wedge import BANDS, CROSS_ROW, MONITOR_ROW, THROUGH_ROW
 
 
 TRAINING_SOURCE = "prismbench-pb4-synthetic-arc-v1"
 TRAINING_LABEL = "Lamp PB-4 · Synthetic slit exposures"
 WIDTH,HEIGHT = 462,284
+
+WEDGE_SOURCE = "prismbench-quartz-wedge-teaching-card-v1"
+WEDGE_LABEL = "Quartz wedge · Same-grid teaching card"
+WEDGE_WIDTH, WEDGE_HEIGHT = 64, 48
 
 
 def lamp_raster(index):
@@ -72,4 +77,72 @@ def survey_frames():
             "notes":"Procedural detector view. Raw image codes and luminance are relative display measurements.",
         },synthetic=True)
         outputs.append(Frame(photo(i),support,metadata))
+    return outputs
+
+
+# Teaching-card power codes: (monitor, through, cross) per (short, long) band.
+WEDGE_SCENES = {
+    "original": {
+        "name": "Wedge card · Original no-wedge exposure",
+        "codes": {"short": (100, 100, 0), "long": (80, 80, 0)},
+        "exposure_kind": "lamp",
+        "notes": "Wedge-free teaching card: both lines leave through the through exit.",
+    },
+    "ready": {
+        "name": "Wedge card · Recheck exposure, promise honoured",
+        "codes": {"short": (100, 19, 81), "long": (80, 47, 33)},
+        "exposure_kind": "lamp",
+        "notes": "Same-grid rephoto whose half-cell ranges keep the signed short-wave promise for every compatible install.",
+    },
+    "pending": {
+        "name": "Wedge card · Recheck exposure, promise not guaranteed",
+        "codes": {"short": (100, 20, 80), "long": (80, 48, 32)},
+        "exposure_kind": "lamp",
+        "notes": "Compatible installs exist but some fall short of the signed promise; keep the finding open.",
+    },
+    "conflict": {
+        "name": "Wedge card · Recheck exposure, flux conflict",
+        "codes": {"short": (100, 90, 20), "long": (80, 48, 32)},
+        "exposure_kind": "lamp",
+        "notes": "The exit powers cannot sum to the monitor power within the half-cell code ranges.",
+    },
+}
+
+
+def wedge_card_raster(codes):
+    image = np.zeros((WEDGE_HEIGHT, WEDGE_WIDTH, 3), dtype=np.uint8)
+    positions = {
+        item["band"]: {
+            "column": item["column"],
+            "cells": {"monitor": MONITOR_ROW, "through": THROUGH_ROW, "cross": CROSS_ROW},
+        }
+        for item in BANDS
+    }
+    for name, placement in positions.items():
+        column = placement["column"]
+        for role, row in placement["cells"].items():
+            index = {"monitor": 0, "through": 1, "cross": 2}[role]
+            code = int(codes[name][index])
+            image[row, column] = (code, code, code)
+    drawing = Image.fromarray(image)
+    pen = ImageDraw.Draw(drawing)
+    pen.text((2, 36), "WEDGE TEACHING CARD", fill=(150, 160, 170))
+    for item in BANDS:
+        pen.text((max(0, item["column"] - 4), 2), item["band"][0].upper(), fill=(120, 130, 140))
+    return np.asarray(drawing)
+
+
+def wedge_frames():
+    started = datetime(2026, 11, 24, 9, 0, tzinfo=timezone.utc)
+    outputs = []
+    for index, (key, scene) in enumerate(WEDGE_SCENES.items()):
+        support = np.ones((WEDGE_HEIGHT, WEDGE_WIDTH), dtype=bool)
+        metadata = Scene.read({
+            "name": scene["name"], "captured_at": (started + timedelta(minutes=index * 5)).isoformat(),
+            "instrument": "Synthetic dual-exit bench", "orientation": "upright",
+            "light_mode": "transmitted", "exposure_kind": scene["exposure_kind"],
+            "dispersion_axis": "horizontal", "mm_per_pixel": .02,
+            "notes": scene["notes"] + " Green channel stores the calibrated linear power code.",
+        }, synthetic=True)
+        outputs.append(Frame(wedge_card_raster(scene["codes"]), support, metadata))
     return outputs

@@ -11,8 +11,37 @@ from .values import InputError, integer, member, now_iso, text_value
 STATES = ("verified", "retake", "note")
 
 
+def _wedge_eligibility(result):
+    decision = result.report.get("decision")
+    if isinstance(decision, dict):
+        if decision.get("usable") is True and decision.get("status") == "ready_to_verify":
+            return {
+                "eligible": True,
+                "evidence_revision": result.fingerprint,
+                "reason": decision.get("reason")
+                or "Every compatible wedge installation honours the signed promise on the complete same-grid card.",
+            }
+        if decision.get("status") in {"evidence_incomplete", "install_conflict", "evidence_pending"}:
+            return {
+                "eligible": False,
+                "evidence_revision": result.fingerprint,
+                "reason": decision.get("reason") or "The wedge evidence cannot be verified yet.",
+            }
+    return None
+
+
 def eligibility(result, arrays):
     decision = result.report.get("decision")
+    if result.operation in {"wedge-order", "wedge-flux"}:
+        wedge_decision = _wedge_eligibility(result)
+        if wedge_decision is not None:
+            return wedge_decision
+        if result.operation == "wedge-order" and isinstance(decision, dict) and decision.get("usable") is True:
+            return {
+                "eligible": True,
+                "evidence_revision": result.fingerprint,
+                "reason": decision.get("reason") or "The fitting order carries a real in-range wedge setting.",
+            }
     if isinstance(decision, dict) and decision.get("usable") is False:
         return {
             "eligible": False,

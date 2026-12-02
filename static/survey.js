@@ -280,6 +280,7 @@ function updateFields() {
   element("parameter-fields").replaceChildren(...Object.entries(tool.defaults).map(([field, value]) => configureField(field,value)));
   element("advanced").value = "";
   updateSavedDoubletField();
+  updateSavedWedgeField();
   const examples = {
     overlap: {tiles:[{x:0,y:0},{x:25,y:3}]},
     classify:{training:[{land:"emission",points:[[36,58],[52,58],[52,74],[36,74]]},
@@ -365,6 +366,35 @@ function useSavedDoublet(params) {
   [params.x,params.y] = candidate.position;
 }
 
+function updateSavedWedgeField() {
+  const active = operation() === "wedge-flux";
+  const field = element("saved-wedge-field");
+  field.hidden = !active;
+  if (!active) return;
+  const select = element("saved-wedge");
+  const previous = select.value;
+  const available = state.results.filter(item => item.operation === "wedge-order" && item.report.order);
+  select.replaceChildren(option("", "Choose a saved wedge order"), ...available.map(item =>
+    option(item.id, item.report.captures[0].name + " · d " + item.report.order.thickness + " · θ " + item.report.order.axis_angle_deg + "°")));
+  if (available.some(item => item.id === previous)) select.value = previous;
+}
+
+function useSavedWedge(params) {
+  const id = element("saved-wedge").value;
+  if (!id) throw new Error("Choose the saved quartz wedge fitting order to recheck.");
+  const item = state.results.find(result => result.id === id);
+  if (!item || !item.report?.order) throw new Error("The selected wedge order is not available in this survey.");
+  const source = state.captures.find(capture => capture.id === item.captures[0]);
+  const current = state.current;
+  if (!source || !current) throw new Error("The selected wedge order is not available in this survey.");
+  const guidance = item.report.guidance;
+  if (!guidance || guidance.grid[0] !== current.height || guidance.grid[1] !== current.width
+      || source.measurement.orientation !== current.measurement.orientation) {
+    throw new Error("Choose an original and rephoto on the same grid and orientation as the wedge order card.");
+  }
+  params.wedge_order = item.report.order;
+}
+
 function inputForMeasurement(save) {
   const selected = state.current;
   const tool = op();
@@ -393,6 +423,7 @@ function inputForMeasurement(save) {
     else if (tool.drawing !== "none") params.points = state.points;
   }
   if (operation() === "line-flux") useSavedDoublet(params);
+  if (operation() === "wedge-flux") useSavedWedge(params);
   return { operation:operation(), captures, params, save };
 }
 function metrics(target, statistics) {
@@ -494,6 +525,7 @@ async function listFindings() {
   element("result-count").textContent = data.results.length || "";
   paintFindings();
   updateSavedDoubletField();
+  updateSavedWedgeField();
 }
 function paintFindings() {
   const choices = state.results.map(item => {
@@ -591,6 +623,13 @@ click("open-demo",async () => {
   await listSurveys();
   await loadSurvey(survey.id);
   notice("Demo strip ready.");
+});
+click("open-wedge-demo",async () => {
+  notice("Opening the wedge teaching card…");
+  const survey = await fetchJSON("/api/workspaces/wedge-demo",json({}));
+  await listSurveys();
+  await loadSurvey(survey.id);
+  notice("Wedge teaching card ready.");
 });
 click("new-survey",() => element("survey-dialog").showModal());
 click("upload-capture",() => element("upload-dialog").showModal());

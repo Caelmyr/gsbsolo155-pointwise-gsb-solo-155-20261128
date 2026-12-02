@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import colour, colour_change, cover, contours, inlets, lineaments, spectral, mosaic, patch_grid, native_check, objects, optical_quality, calibration, quality, reflectance, registration, render, routes, scale, order, texture, transects
+from . import colour, colour_change, cover, contours, inlets, lineaments, spectral, mosaic, patch_grid, native_check, objects, optical_quality, calibration, quality, reflectance, registration, render, routes, scale, order, texture, transects, wedge
 from .store import hash_data, json_text
 from .values import InputError, mapping, record_id, sequence
 
@@ -37,6 +37,10 @@ TOOLS = OrderedDict([
                                 {"minimum_peak_luminance":.31,"minimum_prominence":.04,"minimum_separation_px":3}, "selection", "relative light")),
     ("line-flux", Operation("Line flux check", "Dispersion", 1, 1, "point", spectral.flux_check,
                            {"aperture_half_px":1,"background_width_px":2}, "selection", "relative flux")),
+    ("wedge-order", Operation("Quartz wedge fitting order", "Dispersion", 1, 1, "none", wedge.wedge_order,
+                              {}, "selection", "calibrated power code")),
+    ("wedge-flux", Operation("Wedge flux recheck", "Dispersion", 2, 2, "none", wedge.wedge_flux,
+                             {}, "selection", "calibrated power code")),
     ("dark-offsets", Operation("Dark frame offsets", "Detector calibration", 1, 1, "polygon", calibration.dark_offsets,
                               {"hot_from_median":.12}, "selection", "relative light")),
     ("flat-response", Operation("Flat field response", "Detector calibration", 1, 1, "polygon", calibration.flat_response,
